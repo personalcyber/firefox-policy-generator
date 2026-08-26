@@ -19,10 +19,6 @@ values:
   DisablePocket: true
 
   # Content Blocking & Tracking Protection
-  Preferences:
-    browser.contentblocking.category:
-      Value: strict
-      Status: locked
   EnableTrackingProtection:
     Cryptomining: true
     Fingerprinting: true
@@ -42,11 +38,13 @@ values:
   PasswordManagerEnabled: false
   DisableFirefoxAccounts: true
 
-  # Data Cleanup
+  # Data Cleanup - cache/sessions only; cookies and history are kept so
+  # signed-in sites (including Proton Pass) and browsing history survive a
+  # restart
   SanitizeOnShutdown:
     Cache: true
-    Cookies: true
-    History: true
+    Cookies: false
+    History: false
     Sessions: true
     Locked: true
 
@@ -69,6 +67,26 @@ values:
     SponsoredPocket: false
     Snippets: false
 
+  # Disable Firefox's built-in VPN (IP Protection) feature and its toolbar
+  # button - this profile force-installs the Proton VPN extension instead
+  # (see below), not the in-browser feature.
+  Preferences:
+    browser.contentblocking.category:
+      Value: strict
+      Status: locked
+    browser.ipProtection.enabled:
+      Value: false
+      Status: locked
+    # Toolbar layout: adds the native Home button and pins uBlock Origin,
+    # Privacy Badger, Proton Pass, and Proton VPN next to the address bar.
+    # See HU-PRIV-PROTON-9 for caveats - browser.uiCustomization.state is not
+    # an officially supported policy target and its widget-id format can
+    # change between Firefox versions.
+    browser.uiCustomization.state:
+      Value: >-
+        {"placements":{"nav-bar":["back-button","forward-button","stop-reload-button","home-button","urlbar-container","_uBlock0@raymondhill.net-browser-action","_jid1-MnnxcxisBPnSXQ@jetpack-browser-action","_78272b6fa58f4a1abaac99321d503a20@proton.me-browser-action","_vpn@proton.ch-browser-action","downloads-button","unified-extensions-button"]}}
+      Status: locked
+
   # Extensions - Proton Pass + Proton VPN force-installed, plus a curated
   # privacy set installed but left enabled/disableable by the user
   # (installation_mode: normal_installed)
@@ -78,15 +96,19 @@ values:
     "78272b6fa58f4a1abaac99321d503a20@proton.me":
       installation_mode: force_installed
       install_url: "https://addons.mozilla.org/firefox/downloads/latest/proton-pass/latest.xpi"
+      default_area: navbar
     "vpn@proton.ch":
       installation_mode: force_installed
       install_url: "https://addons.mozilla.org/firefox/downloads/latest/proton-vpn-firefox-extension/latest.xpi"
+      default_area: navbar
     uBlock0@raymondhill.net:
       installation_mode: normal_installed
       install_url: "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi"
+      default_area: navbar
     jid1-MnnxcxisBPnSXQ@jetpack:
       installation_mode: normal_installed
       install_url: "https://addons.mozilla.org/firefox/downloads/latest/privacy-badger17/latest.xpi"
+      default_area: navbar
     CookieAutoDelete@kennydo.com:
       installation_mode: normal_installed
       install_url: "https://addons.mozilla.org/firefox/downloads/latest/cookie-autodelete/latest.xpi"
@@ -133,14 +155,22 @@ rules:
     recommendation: Enable DNS-over-HTTPS to hide browsing from ISPs.
 
   - id: HU-PRIV-PROTON-4
-    version: "1.0"
-    severity: high
+    version: "1.1"
+    severity: medium
     policy: SanitizeOnShutdown
-    title: "Clear Browsing Data on Exit"
+    title: "Clear Cache on Exit, Keep Cookies and History"
     description: >-
-      Cached pages, cookies, and history can be recovered by other users on
-      shared computers or by malware with local access.
-    recommendation: Automatically clear cache, cookies, and history on exit.
+      Cached pages can be recovered by other users on shared computers or by
+      malware with local access, so cache and session data are still cleared
+      on exit. Cookies and history are deliberately left in place: clearing
+      them on every shutdown would sign the user out of Proton Pass (and
+      every other site) and erase browsing history each time the browser
+      closes, which is a usability cost most home users on a single-user
+      device don't want to pay for the privacy benefit.
+    recommendation: >-
+      Automatically clear cache and session data on exit; leave cookies and
+      history intact so logins persist and history remains searchable. On a
+      shared or public machine, re-enable Cookies/History here instead.
 
   - id: HU-PRIV-PROTON-5
     version: "1.0"
@@ -163,7 +193,8 @@ rules:
     description: >-
       Proton Pass (password manager) and Proton VPN (network-level privacy)
       are force-installed so the user always has them available and cannot
-      accidentally remove them.
+      accidentally remove them, and are pinned to the toolbar (default_area:
+      navbar) so both are one click away.
     recommendation: >-
       Sign in to both extensions with a Proton Account after first launch.
     note: >-
@@ -202,7 +233,39 @@ rules:
       uBlock Origin, Privacy Badger, Cookie AutoDelete, ClearURLs, Firefox
       Multi-Account Containers, and LocalCDN are installed automatically to
       give a strong default privacy posture, but left as normal_installed so
-      the user may disable or remove any of them.
+      the user may disable or remove any of them. uBlock Origin and Privacy
+      Badger are additionally pinned to the toolbar (default_area: navbar).
     recommendation: >-
       Review the installed extension set and disable any that conflict with
       sites you rely on.
+
+  - id: HU-PRIV-PROTON-9
+    version: "1.0"
+    severity: low
+    policy: Preferences
+    title: "Customize the Toolbar: Home Button, Pinned Extensions, No Built-in VPN"
+    description: >-
+      Firefox's built-in VPN (IP Protection) feature and its toolbar button
+      are disabled via browser.ipProtection.enabled, since this profile
+      force-installs the Proton VPN extension instead (see
+      HU-PRIV-PROTON-6). The native Home button is added to the toolbar, and
+      uBlock Origin, Privacy Badger, Proton Pass, and Proton VPN are pinned
+      next to the address bar so they're visible without opening the
+      extensions menu.
+    recommendation: >-
+      Review the toolbar layout after first launch and adjust to taste via
+      Firefox's own "Customize Toolbar" if the defaults here don't fit.
+    note: >-
+      Pinning/toolbar layout is set via the browser.uiCustomization.state
+      preference, not a dedicated policies.json policy - Firefox has no
+      first-class enterprise policy for toolbar layout (Mozilla bug 1767018
+      is still open requesting one), and Mozilla documents this preference
+      as internal state, not a supported policy target. Its JSON shape and
+      the default widget ids around the ones added here (back-button,
+      forward-button, stop-reload-button, urlbar-container, downloads-button,
+      unified-extensions-button) can change between Firefox versions; verify
+      against the actual browser.uiCustomization.state value on the target
+      Firefox version (via about:config) before relying on this in
+      production, and adjust as needed. Extension pinning also uses
+      ExtensionSettings.<id>.default_area: "navbar", which is documented but
+      only reliably applies on an extension's first policy-driven install.
