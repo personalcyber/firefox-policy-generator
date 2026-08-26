@@ -456,8 +456,9 @@ In addition to the Strict/Balanced/Relaxed profiles above, two specialized priva
 
 **Key Features**:
 - **Credentials**: Firefox's built-in Password Manager + Firefox Accounts/Sync (end-to-end encrypted vault)
-- **VPN**: Recommend Mozilla VPN as separate system app (not a browser extension)
-- **Privacy Core**: Telemetry off, strict tracking protection, DNS-over-HTTPS, sanitize-on-shutdown
+- **VPN**: Recommend Mozilla VPN as separate system app (not a browser extension); Firefox's own built-in VPN (IP Protection) feature and toolbar button are disabled so it doesn't compete with it
+- **Privacy Core**: Telemetry off, strict tracking protection, DNS-over-HTTPS, sanitize-on-shutdown (cache/sessions only - cookies and history are kept so logins and browsing history survive a restart)
+- **Toolbar**: Native Home button added; uBlock Origin and Privacy Badger pinned next to the address bar
 - **Extensions**: uBlock Origin, Privacy Badger, Cookie AutoDelete, ClearURLs, Multi-Account Containers, LocalCDN (all normal_installed, user-disableable)
 
 **Command Line Usage**:
@@ -481,8 +482,9 @@ python -m ffpolicy export --preset home_user_privacy_accounts --target system_li
 
 **Key Features**:
 - **Credentials**: Proton Pass (force-installed, end-to-end encrypted vault)
-- **VPN**: Proton VPN (force-installed extension for network-level privacy)
-- **Privacy Core**: Telemetry off, strict tracking protection, DNS-over-HTTPS, sanitize-on-shutdown
+- **VPN**: Proton VPN (force-installed extension for network-level privacy); Firefox's own built-in VPN (IP Protection) feature and toolbar button are disabled in favor of it
+- **Privacy Core**: Telemetry off, strict tracking protection, DNS-over-HTTPS, sanitize-on-shutdown (cache/sessions only - cookies and history are kept so logins, including Proton Pass, and browsing history survive a restart)
+- **Toolbar**: Native Home button added; uBlock Origin, Privacy Badger, Proton Pass, and Proton VPN pinned next to the address bar
 - **Extensions**: uBlock Origin, Privacy Badger, Cookie AutoDelete, ClearURLs, Multi-Account Containers, LocalCDN (all normal_installed, user-disableable)
 - **Firefox Accounts/Password Manager**: Disabled (Proton Pass is the primary credential store)
 
@@ -505,13 +507,15 @@ python -m ffpolicy export --preset home_user_privacy_proton --target system_linu
 |---------|----------|--------|
 | Password Manager | Firefox (built-in) | Proton Pass (force-installed) |
 | Sync | Firefox Accounts + Sync | Proton ecosystem only |
-| VPN | Mozilla VPN (separate app) | Proton VPN (extension) |
+| VPN | Mozilla VPN (separate app) | Proton VPN (extension, pinned) |
+| Firefox's built-in VPN (IP Protection) | Disabled | Disabled |
 | Firefox Accounts | Enabled | Disabled |
 | Complementary Extensions | 6 normal_installed | 6 normal_installed |
+| Toolbar | Home button + uBlock/Privacy Badger pinned | Home button + uBlock/Privacy Badger/Proton Pass/Proton VPN pinned |
 | Telemetry | Disabled | Disabled |
 | Tracking Protection | Strict | Strict |
 | DNS-over-HTTPS | Enabled | Enabled |
-| Sanitize on Shutdown | All data | All data |
+| Sanitize on Shutdown | Cache/sessions (cookies & history kept) | Cache/sessions (cookies & history kept) |
 | **Best For** | Mozilla ecosystem users | Proton ecosystem users |
 | **Primary Trust Model** | Mozilla | Proton |
 
@@ -537,5 +541,6 @@ python -m ffpolicy export --preset home_user_privacy_proton --target system_linu
 
 ## Version History
 
+- **v1.2** (2026-08-26): Privacy presets (home_user_privacy_accounts, home_user_privacy_proton) no longer sanitize cookies/history on shutdown (cache/sessions still cleared); disabled Firefox's built-in VPN toolbar button; added the Home button and pinned uBlock Origin/Privacy Badger (plus Proton Pass/Proton VPN in the Proton preset) to the toolbar
 - **v1.1** (2026-08-03): Added privacy-focused presets (home_user_privacy_accounts, home_user_privacy_proton)
 - **v1.0** (2026-07-23): Initial Home User Security profiles (Strict, Balanced, Relaxed)
